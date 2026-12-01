@@ -925,6 +925,7 @@ it.layer(NodeServices.layer)("prunePinnedRuntimes", (it) => {
       if (linkedHome) yield* fs.symlink(baseDir, home);
 
       // The launch agent puts the running runtime's own directory on PATH.
+      const runtimePath = linkedHome ? yield* fs.realPath(ownDir) : ownDir;
       const removed = yield* prunePinnedRuntimes({ baseDir: home, keep: ["2.0.0"] }).pipe(
         Effect.provideService(
           ProcessRunner.ProcessRunner,
@@ -933,7 +934,7 @@ it.layer(NodeServices.layer)("prunePinnedRuntimes", (it) => {
         Effect.provideService(HostProcess.Platform, "darwin"),
         Effect.provideService(HostProcess.Environment, {
           T3CODE_INSTALL_BIN_DIR: binDir,
-          PATH: onPath ? `${ownDir}:/usr/bin:/bin` : "/usr/bin:/bin",
+          PATH: onPath ? `${runtimePath}:/usr/bin:/bin` : "/usr/bin:/bin",
         }),
       );
       assert.deepEqual(removed, ["1.0.0"]);

@@ -194,13 +194,11 @@ export const make = () => {
     if ((yield* HostProcess.Platform) !== "darwin") return true;
 
     // macOS can bind a wildcard even when an interface-specific listener already owns the port.
-    for (const entries of Object.values(NodeOS.networkInterfaces())) {
+    for (const [name, entries] of Object.entries(NodeOS.networkInterfaces())) {
       for (const entry of entries ?? []) {
         if (entry.internal || (host === "0.0.0.0" && entry.family === "IPv6")) continue;
         const address =
-          entry.family === "IPv6" && entry.scopeid > 0
-            ? `${entry.address}%${entry.scopeid}`
-            : entry.address;
+          entry.family === "IPv6" && entry.scopeid > 0 ? `${entry.address}%${name}` : entry.address;
         if (!(yield* canListenOnHost(port, address))) return false;
       }
     }
