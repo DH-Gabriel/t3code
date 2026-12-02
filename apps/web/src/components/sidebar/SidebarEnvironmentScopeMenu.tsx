@@ -27,10 +27,10 @@ export function SidebarEnvironmentScopeMenu(props: {
           <SidebarHeaderIconButton
             label={
               scope === null
-                ? gt("Environments")
-                : gt("Environments: {environments}", {
+                ? gt`Environments`
+                : gt`Environments: ${{
                     environments: scopedOptions.map((option) => option.label).join(", "),
-                  })
+                  }}`
             }
           />
         }
