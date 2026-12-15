@@ -365,7 +365,9 @@ const checkChanged = Effect.fn("checkChanged")(function* (input: {
   const changedFiles = gitPaths(root, "diff", ["--name-only", "--no-renames", base, "--"]);
   const untrackedFiles = gitPaths(root, "ls-files", ["--others", "--exclude-standard"]);
   const listChangedFiles = Effect.gen(function* () {
-    return [...new Set([...(yield* changedFiles), ...(yield* untrackedFiles)])].sort();
+    const paths = new Set([...(yield* changedFiles), ...(yield* untrackedFiles)]);
+    // CI omits vendored reference repositories from lint, format, and tests.
+    return [...paths].filter((file) => !file.startsWith(".repos/")).sort();
   });
   let files = yield* listChangedFiles;
 
